@@ -1,0 +1,20 @@
+# Cadastro na plataforma RbLab. Ligações e tags aparecem em https://lab.rodolfodebonis.com.br
+version: 1
+system:
+  name: portfolio
+  title: Portfólio
+  description: Site pessoal e blog.
+components:
+  - name: portfolio
+    title: Portfólio
+    description: Site pessoal e blog.
+    type: website
+    role: site
+    namespace: portfolio
+    tags: [typescript, vue, nuxt, tailwind]
+    uses: [rb-management-api, cdn]
+    accounts:
+      - Portfolio
+    links:
+      - title: Site
+        url: https://rodolfodebonis.com.br
