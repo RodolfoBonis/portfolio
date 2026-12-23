@@ -18,5 +18,10 @@
 </template>
 
 <script setup>
-const props = defineProps({ error: Object })
+defineProps({ error: Object })
+
+// error.vue replaces App.vue on a fatal error, so Analytics must be
+// wired up here too (otherwise error pages lose GTM, which they have on
+// main). The composable skips preview routes automatically.
+useSiteAnalytics()
 </script>

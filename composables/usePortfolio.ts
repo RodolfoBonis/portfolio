@@ -8,6 +8,8 @@
  * the public surface — that lives only in the admin shape.
  */
 
+import type { $Fetch } from 'nitropack'
+
 export type Lang = 'pt-BR' | 'en'
 
 // ---------------------------------------------------------------------------
@@ -96,28 +98,52 @@ export interface PortfolioStackCategory {
 // Composable
 // ---------------------------------------------------------------------------
 
-export function usePortfolio() {
+interface PortfolioFetchOptions {
+  /** Browser cache mode; the preview passes 'no-store' so a cached
+   *  public response is never reused for the draft fetch. */
+  cache?: RequestCache
+}
+
+/**
+ * @param fetcher Optional fetch implementation. Defaults to the global
+ *   `$fetch`, which during SSR does NOT forward the visitor's cookie —
+ *   the safe default for the cacheable public page. The preview route
+ *   passes `useRequestFetch()` so the httpOnly `preview_token` cookie
+ *   reaches the /api/portfolio proxy during SSR and the upstream CMS
+ *   returns draft content. This is the fix for the SSR cookie not
+ *   being forwarded to the internal `$fetch('/api/portfolio/...')`.
+ * @param options Extra per-request options (e.g. `cache: 'no-store'`).
+ */
+export function usePortfolio(
+  fetcher: $Fetch = $fetch,
+  options: PortfolioFetchOptions = {},
+) {
+  const base = { cache: options.cache }
   return {
     async getProfile(lang: Lang = 'pt-BR'): Promise<PortfolioProfile> {
-      return $fetch<PortfolioProfile>('/api/portfolio/profile', {
+      return fetcher<PortfolioProfile>('/api/portfolio/profile', {
+        ...base,
         query: { lang },
       })
     },
 
     async getProjects(lang: Lang = 'pt-BR'): Promise<PortfolioProject[]> {
-      return $fetch<PortfolioProject[]>('/api/portfolio/projects', {
+      return fetcher<PortfolioProject[]>('/api/portfolio/projects', {
+        ...base,
         query: { lang },
       })
     },
 
     async getExperiences(lang: Lang = 'pt-BR'): Promise<PortfolioExperience[]> {
-      return $fetch<PortfolioExperience[]>('/api/portfolio/experiences', {
+      return fetcher<PortfolioExperience[]>('/api/portfolio/experiences', {
+        ...base,
         query: { lang },
       })
     },
 
     async getStacks(lang: Lang = 'pt-BR'): Promise<PortfolioStackCategory[]> {
-      return $fetch<PortfolioStackCategory[]>('/api/portfolio/stacks', {
+      return fetcher<PortfolioStackCategory[]>('/api/portfolio/stacks', {
+        ...base,
         query: { lang },
       })
     },

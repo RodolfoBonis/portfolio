@@ -83,19 +83,42 @@ export default defineEventHandler(async (event) => {
       if (value) setResponseHeader(event, header, value)
     }
 
+    // This endpoint's response depends on the preview cookie, so it must
+    // never be reused for a different reader. `Vary: Cookie` tells the
+    // browser/CDN that; and when a preview token is in play we force
+    // `private, no-store` so a cached PUBLIC response can't be reused
+    // for the preview (and the draft can't be cached for anyone).
+    setResponseHeader(event, 'Vary', 'Cookie')
+    if (previewToken) {
+      setResponseHeader(event, 'Cache-Control', 'private, no-store')
+    }
+
     setResponseStatus(event, response.status)
     return response._data
   } catch (error) {
-    if (error instanceof FetchError) {
-      console.error('[portfolio proxy] upstream error', {
-        path: upstreamPath,
-        status: error.statusCode,
-        message: error.message,
-      })
-    }
+    // Genuine network/transport error — log the status and the socket
+    // error code (ECONNREFUSED, ...), never the message: it carries the
+    // URL/query, which can hold sensitive values.
+    console.error('[portfolio proxy] upstream error', {
+      path: upstreamPath,
+      status: error instanceof FetchError ? error.statusCode : undefined,
+      code: networkErrorCode(error),
+    })
     throw createError({
       statusCode: 502,
       message: 'Portfolio API unreachable',
     })
   }
 })
+
+/** Walks the `cause` chain ofetch and undici build around a socket error. */
+function networkErrorCode(error: unknown): string | undefined {
+  let current = error
+  for (let depth = 0; depth < 4 && current instanceof Error; depth++) {
+    if ('code' in current && typeof current.code === 'string') {
+      return current.code
+    }
+    current = current.cause
+  }
+  return undefined
+}

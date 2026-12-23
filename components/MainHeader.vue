@@ -88,6 +88,8 @@
 </template>
 
 <script setup>
+import { isPreviewPath } from '~/shared/preview'
+
 const colorMode = useColorMode()
 const route = useRoute()
 const router = useRouter()
@@ -106,12 +108,19 @@ const switchLocalePath = useSwitchLocalePath()
 
 // Anchor links: when on the localised home (/ or /en) we want bare
 // `#anchor`; from any other page we have to send the user back to the
-// localised root first so the section exists in the DOM. The leading
-// slash flips dynamically based on whether the current path is the
-// home or a deep page.
-const isHome = computed(() => route.path === '/' || route.path === '/en')
-const hrefPrefix = computed(() => (isHome.value ? '' : localeRoot.value))
+// localised root first so the section exists in the DOM. The preview
+// routes (/preview, /en/preview) render the SAME sections, so they
+// count as home too — otherwise the links would become `/#about` and
+// navigate the iframe out of the preview into the DENY-protected public
+// site ("refused to connect").
+const isHome = computed(
+  () =>
+    route.path === '/' ||
+    route.path === '/en' ||
+    isPreviewPath(route.path),
+)
 const localeRoot = computed(() => (locale.value === 'en' ? '/en' : '/'))
+const hrefPrefix = computed(() => (isHome.value ? '' : localeRoot.value))
 const hrefHome = computed(() => (isHome.value ? '#hero' : localeRoot.value))
 
 const links = computed(() => [

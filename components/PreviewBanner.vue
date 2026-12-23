@@ -10,7 +10,13 @@
           <span class="font-semibold uppercase tracking-wider text-xs">preview</span>
           <span class="truncate">{{ message }}</span>
         </div>
+        <!-- "Sair" clears the cookie and lands on `/` — a public page
+             that sends X-Frame-Options: DENY. Inside the platform's
+             iframe that would show "refused to connect", so hide it
+             there; it stays available when the preview is opened
+             directly in a tab. -->
         <a
+          v-if="!inIframe"
           href="/preview/exit"
           class="inline-flex items-center gap-1 text-xs font-semibold uppercase tracking-wider hover:underline shrink-0"
         >
@@ -25,19 +31,30 @@
 <script setup>
 import { useRequestEvent } from 'nuxt/app'
 
-// Active is decided server-side from the cookie. We render the banner
-// during SSR so it shows on first paint without a hydration flicker.
-// Reading via useRequestEvent keeps the cookie httpOnly (never reaches
-// the browser-side script).
-const event = useRequestEvent()
-const cookieValue = computed(() => {
-  if (!event) return null
+// Whether a preview token cookie is present is decided server-side
+// (the cookie is httpOnly, so the client can never read it). We seed
+// the result into useState during SSR so the value is carried in the
+// payload and reused on hydration — no mismatch and no flicker, unlike
+// reading the (absent) cookie again on the client.
+const active = useState('preview-active', () => {
+  const event = useRequestEvent()
+  if (!event) return false
   const cookie = event.node.req.headers?.cookie ?? ''
-  const match = cookie.match(/(?:^|;\s*)preview_token=([^;]+)/)
-  return match ? decodeURIComponent(match[1]) : null
+  return /(?:^|;\s*)preview_token=/.test(cookie)
 })
 
-const active = computed(() => !!cookieValue.value)
+// Detect embedding so we can hide the exit affordance inside the iframe.
+// Client-only: on the server we can't know, and rendering the link in
+// SSR is harmless (it's removed on hydration when embedded).
+const inIframe = ref(false)
+onMounted(() => {
+  try {
+    inIframe.value = window.self !== window.top
+  } catch {
+    // Cross-origin access to window.top throws → we are framed.
+    inIframe.value = true
+  }
+})
 
 const { locale } = useI18n()
 const message = computed(() =>

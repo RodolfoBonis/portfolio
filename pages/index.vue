@@ -1,19 +1,11 @@
 <template>
-  <div>
-    <MainHeader />
-    <main>
-      <Hero :profile="profile" />
-      <About :profile="profile" />
-      <Stacks :stacks="stacks" />
-      <Projects :projects="projects" />
-      <!-- Latest posts widget feeds off the active locale so a PT
-           visitor on /en still sees EN summaries via the same
-           composable as the /en/blog list page. -->
-      <BlogLatestPosts :lang="locale === 'en' ? 'en' : 'pt-BR'" :limit="3" />
-      <Experience :experiences="experiences" />
-      <Contact :profile="profile" />
-    </main>
-  </div>
+  <PortfolioSections
+    :profile="profile"
+    :projects="projects"
+    :experiences="experiences"
+    :stacks="stacks"
+    :lang="lang"
+  />
 </template>
 
 <script setup>
@@ -27,6 +19,12 @@ const lang = computed(() => (locale.value === 'en' ? 'en' : 'pt-BR'))
 // component receives it via props — avoids four separate request
 // waterfalls during hydration. SWR cache rules in nuxt.config (`/`,
 // `/en`) cap freshness at 10 min.
+//
+// Public route: the default `$fetch` is used on purpose. It does NOT
+// forward the visitor's cookie to the internal proxy during SSR, so a
+// preview reader's cookie can never make draft content land in the
+// shared SWR cache. Draft previews live on the dedicated /preview
+// route instead (see pages/preview.vue).
 const { data } = await useAsyncData(
   `home-portfolio-${lang.value}`,
   async () => {

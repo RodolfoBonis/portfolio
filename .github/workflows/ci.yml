@@ -48,3 +48,9 @@ jobs:
 
       - name: Build 🏗
         run: npm run build
+
+      - name: Test 🧪
+        # Integration tests run against the production build above
+        # (preview mode, cache isolation, iframe headers). node:test is
+        # built in — no extra dependency, no runner change.
+        run: npm test
