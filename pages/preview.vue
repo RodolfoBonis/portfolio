@@ -91,7 +91,7 @@ function onDocumentClick(e) {
   if (e.defaultPrevented || e.button !== 0) return
   if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
   const anchor = e.target.closest?.('a[href]')
-  if (!anchor) return
+  if (!anchor || anchor.hasAttribute('download')) return
   const href = anchor.getAttribute('href')
   if (!href || href.startsWith('#')) return
   let url
@@ -100,6 +100,8 @@ function onDocumentClick(e) {
   } catch {
     return
   }
+  // mailto:, tel: and the like never navigate the frame.
+  if (url.protocol !== 'https:' && url.protocol !== 'http:') return
   const leavesPreview =
     url.origin !== window.location.origin || !isPreviewPath(url.pathname)
   if (leavesPreview) {

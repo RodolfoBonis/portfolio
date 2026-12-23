@@ -96,12 +96,13 @@ export default defineEventHandler(async (event) => {
     setResponseStatus(event, response.status)
     return response._data
   } catch (error) {
-    // Genuine network/transport error — log only the status, never the
-    // URL/query (it can carry sensitive values).
-    const status = error instanceof FetchError ? error.statusCode : undefined
+    // Genuine network/transport error — log the status and the socket
+    // error code (ECONNREFUSED, ...), never the message: it carries the
+    // URL/query, which can hold sensitive values.
     console.error('[portfolio proxy] upstream error', {
       path: upstreamPath,
-      status,
+      status: error instanceof FetchError ? error.statusCode : undefined,
+      code: networkErrorCode(error),
     })
     throw createError({
       statusCode: 502,
@@ -109,3 +110,15 @@ export default defineEventHandler(async (event) => {
     })
   }
 })
+
+/** Walks the `cause` chain ofetch and undici build around a socket error. */
+function networkErrorCode(error: unknown): string | undefined {
+  let current = error
+  for (let depth = 0; depth < 4 && current instanceof Error; depth++) {
+    if ('code' in current && typeof current.code === 'string') {
+      return current.code
+    }
+    current = current.cause
+  }
+  return undefined
+}
