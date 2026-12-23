@@ -77,9 +77,13 @@ export default defineEventHandler(async (event) => {
   if (incomingHeaders['if-none-match']) {
     forward['If-None-Match'] = incomingHeaders['if-none-match']
   }
-  // Use the real client IP for view + like dedup keying upstream.
-  if (incomingHeaders['x-forwarded-for']) {
-    forward['X-Forwarded-For'] = incomingHeaders['x-forwarded-for']
+  // Reader IP, used upstream for view/like dedup and rate limits. Behind
+  // Cloudflare only CF-Connecting-IP is reliable: a browser can send any
+  // X-Forwarded-For and Cloudflare just appends to it.
+  const readerIp =
+    incomingHeaders['cf-connecting-ip'] ?? incomingHeaders['x-forwarded-for']
+  if (readerIp) {
+    forward['X-Forwarded-For'] = readerIp
   }
   // Forward the reader-state opt-in so BySlug and the comment thread
   // can return per-reader `liked` flags. Upstream downgrades

@@ -30,7 +30,8 @@ export default defineEventHandler(async (event) => {
   }
 
   const baseUrl = (
-    process.env.BLOG_API_URL || 'https://api.management.rodolfodebonis.com.br'
+    process.env.PORTFOLIO_API_URL ||
+    'https://api.management.rodolfodebonis.com.br'
   ).replace(/\/$/, '')
   const tenantId = process.env.BLOG_TENANT_ID || ''
   if (!tenantId) {
