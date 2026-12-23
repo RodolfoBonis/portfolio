@@ -98,6 +98,12 @@ export interface PortfolioStackCategory {
 // Composable
 // ---------------------------------------------------------------------------
 
+interface PortfolioFetchOptions {
+  /** Browser cache mode; the preview passes 'no-store' so a cached
+   *  public response is never reused for the draft fetch. */
+  cache?: RequestCache
+}
+
 /**
  * @param fetcher Optional fetch implementation. Defaults to the global
  *   `$fetch`, which during SSR does NOT forward the visitor's cookie —
@@ -106,29 +112,38 @@ export interface PortfolioStackCategory {
  *   reaches the /api/portfolio proxy during SSR and the upstream CMS
  *   returns draft content. This is the fix for the SSR cookie not
  *   being forwarded to the internal `$fetch('/api/portfolio/...')`.
+ * @param options Extra per-request options (e.g. `cache: 'no-store'`).
  */
-export function usePortfolio(fetcher: $Fetch = $fetch) {
+export function usePortfolio(
+  fetcher: $Fetch = $fetch,
+  options: PortfolioFetchOptions = {},
+) {
+  const base = { cache: options.cache }
   return {
     async getProfile(lang: Lang = 'pt-BR'): Promise<PortfolioProfile> {
       return fetcher<PortfolioProfile>('/api/portfolio/profile', {
+        ...base,
         query: { lang },
       })
     },
 
     async getProjects(lang: Lang = 'pt-BR'): Promise<PortfolioProject[]> {
       return fetcher<PortfolioProject[]>('/api/portfolio/projects', {
+        ...base,
         query: { lang },
       })
     },
 
     async getExperiences(lang: Lang = 'pt-BR'): Promise<PortfolioExperience[]> {
       return fetcher<PortfolioExperience[]>('/api/portfolio/experiences', {
+        ...base,
         query: { lang },
       })
     },
 
     async getStacks(lang: Lang = 'pt-BR'): Promise<PortfolioStackCategory[]> {
       return fetcher<PortfolioStackCategory[]>('/api/portfolio/stacks', {
+        ...base,
         query: { lang },
       })
     },

@@ -14,6 +14,7 @@
 <script setup>
 import { useRequestFetch } from 'nuxt/app'
 import { usePortfolio } from '~/composables/usePortfolio'
+import { isPreviewPath } from '~/shared/preview'
 
 // Dedicated preview surface. @nuxtjs/i18n localizes this file into two
 // routes via prefix_except_default:
@@ -43,16 +44,15 @@ colorMode.preference = theme.value
 
 // Draft fetch. useRequestFetch() forwards the incoming request's
 // headers — including the httpOnly `preview_token` cookie — to the
-// internal /api/portfolio proxy during SSR. The proxy turns the cookie
-// into an X-Preview-Token header upstream, so the CMS returns the
-// working draft. On the client useRequestFetch behaves like $fetch and
-// the browser attaches the cookie itself. Without a cookie the proxy
-// just returns the published content (preview link absent/expired).
+// internal /api/portfolio proxy during SSR. `cache: 'no-store'` keeps
+// the browser from reusing a previously-cached PUBLIC response for the
+// preview fetch. On the client useRequestFetch behaves like $fetch and
+// the browser attaches the cookie itself.
 const previewFetch = useRequestFetch()
 const { data } = await useAsyncData(
   `preview-portfolio-${lang.value}`,
   async () => {
-    const api = usePortfolio(previewFetch)
+    const api = usePortfolio(previewFetch, { cache: 'no-store' })
     const [profile, projects, experiences, stacks] = await Promise.all([
       api.getProfile(lang.value).catch(() => null),
       api.getProjects(lang.value).catch(() => []),
@@ -79,4 +79,38 @@ useHead({
       ? 'Preview — Rodolfo De Bonis'
       : 'Prévia — Rodolfo De Bonis',
 })
+
+// Any link that would navigate the iframe OUT of the preview (a blog
+// post, a tag page, an external site) must open in a new tab with
+// `noopener` — otherwise the iframe lands on a public page protected by
+// X-Frame-Options: DENY and the reviewer sees "refused to connect".
+// In-page anchors (#about, #hero, …) are left alone so they scroll
+// within the preview. Capture phase + stopPropagation so this runs
+// before NuxtLink's own SPA click handler.
+function onDocumentClick(e) {
+  if (e.defaultPrevented || e.button !== 0) return
+  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+  const anchor = e.target.closest?.('a[href]')
+  if (!anchor) return
+  const href = anchor.getAttribute('href')
+  if (!href || href.startsWith('#')) return
+  let url
+  try {
+    url = new URL(anchor.href, window.location.href)
+  } catch {
+    return
+  }
+  const leavesPreview =
+    url.origin !== window.location.origin || !isPreviewPath(url.pathname)
+  if (leavesPreview) {
+    e.preventDefault()
+    e.stopPropagation()
+    window.open(url.href, '_blank', 'noopener')
+  }
+}
+
+onMounted(() => document.addEventListener('click', onDocumentClick, true))
+onBeforeUnmount(() =>
+  document.removeEventListener('click', onDocumentClick, true),
+)
 </script>

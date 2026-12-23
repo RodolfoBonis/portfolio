@@ -83,16 +83,26 @@ export default defineEventHandler(async (event) => {
       if (value) setResponseHeader(event, header, value)
     }
 
+    // This endpoint's response depends on the preview cookie, so it must
+    // never be reused for a different reader. `Vary: Cookie` tells the
+    // browser/CDN that; and when a preview token is in play we force
+    // `private, no-store` so a cached PUBLIC response can't be reused
+    // for the preview (and the draft can't be cached for anyone).
+    setResponseHeader(event, 'Vary', 'Cookie')
+    if (previewToken) {
+      setResponseHeader(event, 'Cache-Control', 'private, no-store')
+    }
+
     setResponseStatus(event, response.status)
     return response._data
   } catch (error) {
-    if (error instanceof FetchError) {
-      console.error('[portfolio proxy] upstream error', {
-        path: upstreamPath,
-        status: error.statusCode,
-        message: error.message,
-      })
-    }
+    // Genuine network/transport error — log only the status, never the
+    // URL/query (it can carry sensitive values).
+    const status = error instanceof FetchError ? error.statusCode : undefined
+    console.error('[portfolio proxy] upstream error', {
+      path: upstreamPath,
+      status,
+    })
     throw createError({
       statusCode: 502,
       message: 'Portfolio API unreachable',

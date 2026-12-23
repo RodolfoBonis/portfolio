@@ -4,6 +4,7 @@ import {
   setResponseHeader,
   removeResponseHeader,
 } from 'h3'
+import { isPreviewPath } from '../../shared/preview'
 
 /**
  * Clickjacking protection for every HTML response.
@@ -19,9 +20,9 @@ import {
  *
  * Two surfaces:
  *   - Preview (`/preview`, `/en/preview` and the `/preview/*` server
- *     routes): embeddable ONLY by the platform origin via
- *     `Content-Security-Policy: frame-ancestors`, never indexed, never
- *     cached by Nitro/browser/CDN.
+ *     routes, matched case-insensitively): embeddable ONLY by the
+ *     platform origin via `Content-Security-Policy: frame-ancestors`,
+ *     never indexed, never cached by Nitro/browser/CDN.
  *   - Everything else: `X-Frame-Options: DENY` +
  *     `frame-ancestors 'none'` so no origin can frame it.
  *
@@ -30,13 +31,8 @@ import {
  */
 const DEFAULT_FRAME_ANCESTOR = 'https://lab.rodolfodebonis.com.br'
 
-function isPreviewPath(pathname: string): boolean {
-  return (
-    pathname === '/preview' ||
-    pathname === '/en/preview' ||
-    pathname.startsWith('/preview/') ||
-    pathname.startsWith('/en/preview/')
-  )
+export function previewFrameAncestor(): string {
+  return process.env.PREVIEW_FRAME_ANCESTOR || DEFAULT_FRAME_ANCESTOR
 }
 
 export default defineEventHandler((event) => {
@@ -49,12 +45,15 @@ export default defineEventHandler((event) => {
   }
 
   if (isPreviewPath(pathname)) {
-    const allowed = process.env.PREVIEW_FRAME_ANCESTOR || DEFAULT_FRAME_ANCESTOR
     // Allow embedding by the platform only. No X-Frame-Options here:
     // its ALLOW-FROM form is unsupported in modern browsers, so CSP
     // frame-ancestors is the mechanism. Drop any inherited XFO.
     removeResponseHeader(event, 'X-Frame-Options')
-    setResponseHeader(event, 'Content-Security-Policy', `frame-ancestors ${allowed}`)
+    setResponseHeader(
+      event,
+      'Content-Security-Policy',
+      `frame-ancestors ${previewFrameAncestor()}`,
+    )
     setResponseHeader(event, 'X-Robots-Tag', 'noindex, nofollow')
     setResponseHeader(event, 'Cache-Control', 'private, no-store')
     return
