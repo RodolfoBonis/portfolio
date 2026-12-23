@@ -170,30 +170,9 @@ export default defineNuxtConfig({
           crossorigin: '',
         },
       ],
-      script: [
-        // GTM loaded as a deferred external script (not inline)
-        // so the back/forward cache is restored on revisits — the
-        // inline IIFE blocked it. async still keeps it off the
-        // critical path; events queued via dataLayer keep working
-        // because we still seed it below. The gtm.js event is what
-        // triggers the page view: without it nothing reaches Analytics.
-        {
-          innerHTML:
-            "window.dataLayer=window.dataLayer||[];window.dataLayer.push({'gtm.start':Date.now(),event:'gtm.js'});",
-        },
-        {
-          src: 'https://www.googletagmanager.com/gtm.js?id=GTM-PKXGMS9W',
-          async: true,
-          defer: true,
-          tagPosition: 'bodyClose',
-        },
-      ],
-      noscript: [
-        {
-          innerHTML: `<iframe src="https://www.googletagmanager.com/ns.html?id=GTM-PKXGMS9W" height="0" width="0" style="display:none;visibility:hidden"></iframe>`,
-          tagPosition: 'bodyOpen',
-        },
-      ],
+      // GTM moved to App.vue so preview routes can opt out of Analytics
+      // (preview visits must not be counted). The public output is
+      // unchanged — see App.vue.
     },
   },
 
@@ -246,7 +225,13 @@ export default defineNuxtConfig({
     // Same contract for the portfolio CMS proxy — the upstream owns
     // the Cache-Control and Nitro must not cache between revalidations.
     '/api/portfolio/**': { cache: false },
-    // Preview entrypoints set/clear the auth cookie — never cache.
-    '/preview/**': { cache: false, headers: { 'cache-control': 'private, no-store' } },
+    // Preview surface — never cached by Nitro. The exact Cache-Control
+    // (private, no-store), the noindex and the frame-ancestors policy
+    // are set per-request in server/middleware/security-headers.ts so
+    // they also cover the server routes and error responses.
+    '/preview': { ssr: true, cache: false },
+    '/en/preview': { ssr: true, cache: false },
+    // Preview entrypoints (start/exit) set/clear the auth cookie.
+    '/preview/**': { cache: false },
   },
 })

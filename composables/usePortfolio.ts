@@ -8,6 +8,8 @@
  * the public surface — that lives only in the admin shape.
  */
 
+import type { $Fetch } from 'nitropack'
+
 export type Lang = 'pt-BR' | 'en'
 
 // ---------------------------------------------------------------------------
@@ -96,28 +98,37 @@ export interface PortfolioStackCategory {
 // Composable
 // ---------------------------------------------------------------------------
 
-export function usePortfolio() {
+/**
+ * @param fetcher Optional fetch implementation. Defaults to the global
+ *   `$fetch`, which during SSR does NOT forward the visitor's cookie —
+ *   the safe default for the cacheable public page. The preview route
+ *   passes `useRequestFetch()` so the httpOnly `preview_token` cookie
+ *   reaches the /api/portfolio proxy during SSR and the upstream CMS
+ *   returns draft content. This is the fix for the SSR cookie not
+ *   being forwarded to the internal `$fetch('/api/portfolio/...')`.
+ */
+export function usePortfolio(fetcher: $Fetch = $fetch) {
   return {
     async getProfile(lang: Lang = 'pt-BR'): Promise<PortfolioProfile> {
-      return $fetch<PortfolioProfile>('/api/portfolio/profile', {
+      return fetcher<PortfolioProfile>('/api/portfolio/profile', {
         query: { lang },
       })
     },
 
     async getProjects(lang: Lang = 'pt-BR'): Promise<PortfolioProject[]> {
-      return $fetch<PortfolioProject[]>('/api/portfolio/projects', {
+      return fetcher<PortfolioProject[]>('/api/portfolio/projects', {
         query: { lang },
       })
     },
 
     async getExperiences(lang: Lang = 'pt-BR'): Promise<PortfolioExperience[]> {
-      return $fetch<PortfolioExperience[]>('/api/portfolio/experiences', {
+      return fetcher<PortfolioExperience[]>('/api/portfolio/experiences', {
         query: { lang },
       })
     },
 
     async getStacks(lang: Lang = 'pt-BR'): Promise<PortfolioStackCategory[]> {
-      return $fetch<PortfolioStackCategory[]>('/api/portfolio/stacks', {
+      return fetcher<PortfolioStackCategory[]>('/api/portfolio/stacks', {
         query: { lang },
       })
     },

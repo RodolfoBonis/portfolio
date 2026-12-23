@@ -25,19 +25,17 @@
 <script setup>
 import { useRequestEvent } from 'nuxt/app'
 
-// Active is decided server-side from the cookie. We render the banner
-// during SSR so it shows on first paint without a hydration flicker.
-// Reading via useRequestEvent keeps the cookie httpOnly (never reaches
-// the browser-side script).
-const event = useRequestEvent()
-const cookieValue = computed(() => {
-  if (!event) return null
+// Whether a preview token cookie is present is decided server-side
+// (the cookie is httpOnly, so the client can never read it). We seed
+// the result into useState during SSR so the value is carried in the
+// payload and reused on hydration — no mismatch and no flicker, unlike
+// reading the (absent) cookie again on the client.
+const active = useState('preview-active', () => {
+  const event = useRequestEvent()
+  if (!event) return false
   const cookie = event.node.req.headers?.cookie ?? ''
-  const match = cookie.match(/(?:^|;\s*)preview_token=([^;]+)/)
-  return match ? decodeURIComponent(match[1]) : null
+  return /(?:^|;\s*)preview_token=/.test(cookie)
 })
-
-const active = computed(() => !!cookieValue.value)
 
 const { locale } = useI18n()
 const message = computed(() =>
