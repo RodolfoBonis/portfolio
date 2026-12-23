@@ -175,9 +175,11 @@ export default defineNuxtConfig({
         // so the back/forward cache is restored on revisits — the
         // inline IIFE blocked it. async still keeps it off the
         // critical path; events queued via dataLayer keep working
-        // because we still seed it below.
+        // because we still seed it below. The gtm.js event is what
+        // triggers the page view: without it nothing reaches Analytics.
         {
-          innerHTML: 'window.dataLayer=window.dataLayer||[];',
+          innerHTML:
+            "window.dataLayer=window.dataLayer||[];window.dataLayer.push({'gtm.start':Date.now(),event:'gtm.js'});",
         },
         {
           src: 'https://www.googletagmanager.com/gtm.js?id=GTM-PKXGMS9W',
