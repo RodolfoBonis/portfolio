@@ -1,7 +1,7 @@
 /**
  * Public-blog composable. All requests go through the local
  * /api/blog/* proxy (server-side handler injects X-Tenant-ID).
- * Types mirror rb_management_api features/posts/domain/entities.
+ * Types mirror the RbLab public API.
  */
 
 export type Lang = 'pt-BR' | 'en'

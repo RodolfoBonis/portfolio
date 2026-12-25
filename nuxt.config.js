@@ -16,17 +16,11 @@ export default defineNuxtConfig({
   },
 
   runtimeConfig: {
-    // Server-only — never sent to the client. Both env vars come from
-    // the Helm chart (values-{stg,prod}.yaml -> Vault).
-    blogApiUrl:
-      process.env.BLOG_API_URL ||
-      'https://api.management.rodolfodebonis.com.br',
-    blogTenantId: process.env.BLOG_TENANT_ID || '',
     public: {
       cdnApiKey: process.env.CDN_API_KEY,
       // Cloudflare Turnstile site key — public by design; the
       // server-side validation against the secret happens upstream
-      // in rb_management_api.
+      // in the RbLab API.
       turnstileSiteKey:
         process.env.NUXT_PUBLIC_TURNSTILE_SITE_KEY ||
         '0x4AAAAAADMxSiVZ-Z2SNWwG',

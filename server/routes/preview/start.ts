@@ -8,6 +8,7 @@ import {
 } from 'h3'
 import type { H3Event } from 'h3'
 import { $fetch, FetchError } from 'ofetch'
+import { cmsBaseUrl } from '~/server/utils/cmsBaseUrl'
 
 /**
  * Entrypoint for preview mode. The platform opens this URL inside an
@@ -78,10 +79,7 @@ export default defineEventHandler(async (event) => {
     return previewErrorPage(event, 400, en)
   }
 
-  const baseUrl = (
-    process.env.PORTFOLIO_API_URL ||
-    'https://api.management.rodolfodebonis.com.br'
-  ).replace(/\/$/, '')
+  const baseUrl = cmsBaseUrl('PORTFOLIO_API_URL')
   const tenantId = process.env.BLOG_TENANT_ID || ''
   if (!tenantId) {
     return previewErrorPage(event, 503, en)

@@ -1,7 +1,7 @@
 /**
  * Public portfolio CMS composable. All requests go through the local
  * /api/portfolio/* proxy (server-side handler injects X-Tenant-ID).
- * Types mirror rb_management_api features/portfolio/domain/entities.
+ * Types mirror the RbLab public API.
  *
  * The CMS endpoints flatten translations into the requested language
  * already, so the consumer never iterates a translations[] array on

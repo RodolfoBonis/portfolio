@@ -140,7 +140,8 @@ same-site navigation. Only the preview routes may be framed; every other route
 | Var                     | Default                                | Purpose                                               |
 | ----------------------- | -------------------------------------- | ----------------------------------------------------- |
 | `PREVIEW_FRAME_ANCESTOR`| `https://lab.rodolfodebonis.com.br`    | The single origin allowed to embed the preview.       |
-| `PORTFOLIO_API_URL`     | `https://api.management.rodolfodebonis.com.br` | CMS base URL (unchanged).                     |
+| `PORTFOLIO_API_URL`     | —                                      | RbLab public API, portfolio content (required).       |
+| `BLOG_API_URL`          | —                                      | RbLab public API, blog content (required).            |
 | `BLOG_TENANT_ID`        | —                                      | Tenant id injected into CMS requests (required).      |
 
 ### Analytics

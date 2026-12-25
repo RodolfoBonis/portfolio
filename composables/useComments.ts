@@ -1,9 +1,8 @@
 /* eslint-disable require-await */
 /**
  * Public-comments composable. Wraps the server-side proxy at
- * /api/blog/* which forwards to the rb_management_api public surface
- * with X-Tenant-ID injected. Types mirror
- * rb_management_api features/comments/domain/entities/comment.entity.go.
+ * /api/blog/* which forwards to the RbLab public API with
+ * X-Tenant-ID injected. Types mirror that API's comments.
  *
  * The portfolio doesn't have visitor authentication today, so every
  * comment posted from here is anonymous (author_name + author_email

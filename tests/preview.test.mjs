@@ -3,7 +3,7 @@
 // These run against the REAL production build (`node .output/server/
 // index.mjs`), because SWR caching, route rules and the Cache-Control
 // contract only behave like production there — `nuxt dev` does not
-// cache. A tiny fake upstream CMS stands in for rb_management_api so
+// cache. A tiny fake upstream CMS stands in for the RbLab API so
 // the tests assert the whole chain: cookie -> proxy -> X-Preview-Token
 // -> draft vs published HTML, cache isolation between visitors, the
 // iframe/clickjacking headers on every kind of route, and Analytics.

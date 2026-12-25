@@ -1,5 +1,6 @@
 import { defineEventHandler, setResponseHeader } from 'h3'
 import { $fetch } from 'ofetch'
+import { cmsBaseUrl } from '~/server/utils/cmsBaseUrl'
 
 interface PostStub {
   id: string
@@ -24,9 +25,6 @@ const BASE = 'https://rodolfodebonis.com.br'
  * follow. Cached 1h shared so rebuild storms don't hammer the API.
  */
 export default defineEventHandler(async (event) => {
-  const baseUrl = (
-    process.env.BLOG_API_URL || 'https://api.management.rodolfodebonis.com.br'
-  ).replace(/\/$/, '')
   const tenantId = process.env.BLOG_TENANT_ID || ''
 
   let postsPT: PostStub[] = []
@@ -34,6 +32,7 @@ export default defineEventHandler(async (event) => {
 
   if (tenantId) {
     try {
+      const baseUrl = cmsBaseUrl('BLOG_API_URL')
       const [pt, en] = await Promise.all([
         $fetch<ListResponse>(`${baseUrl}/v1/public/posts`, {
           query: { lang: 'pt-BR', per_page: 500 },
