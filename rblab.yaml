@@ -12,7 +12,7 @@ components:
     role: site
     namespace: portfolio
     tags: [typescript, vue, nuxt, tailwind]
-    uses: [rb-management-api, cdn]
+    uses: [rblab-api, cdn]
     accounts:
       - Portfolio
     links:

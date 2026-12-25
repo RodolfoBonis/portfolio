@@ -10,6 +10,7 @@ import {
   getMethod,
 } from 'h3'
 import { $fetch, FetchError } from 'ofetch'
+import { cmsBaseUrl } from '~/server/utils/cmsBaseUrl'
 
 /**
  * Server-side proxy for the bilingual blog public API.
@@ -44,11 +45,7 @@ export default defineEventHandler(async (event) => {
     })
   }
 
-  // Read directly from env so we don't depend on the Nuxt runtime
-  // config typing in the Nitro context. Defaults match nuxt.config.
-  const baseUrl = (
-    process.env.BLOG_API_URL || 'https://api.management.rodolfodebonis.com.br'
-  ).replace(/\/$/, '')
+  const baseUrl = cmsBaseUrl('BLOG_API_URL')
   const tenantId = process.env.BLOG_TENANT_ID || ''
 
   if (!tenantId) {

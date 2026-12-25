@@ -10,6 +10,7 @@ import {
   getMethod,
 } from 'h3'
 import { $fetch, FetchError } from 'ofetch'
+import { cmsBaseUrl } from '~/server/utils/cmsBaseUrl'
 
 /**
  * Server-side proxy for the portfolio CMS public API.
@@ -32,10 +33,7 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 400, message: 'Path required' })
   }
 
-  const baseUrl = (
-    process.env.PORTFOLIO_API_URL ||
-    'https://api.management.rodolfodebonis.com.br'
-  ).replace(/\/$/, '')
+  const baseUrl = cmsBaseUrl('PORTFOLIO_API_URL')
   const tenantId = process.env.BLOG_TENANT_ID || ''
 
   if (!tenantId) {
